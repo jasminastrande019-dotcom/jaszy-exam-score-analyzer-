@@ -181,5 +181,38 @@ $('csvBtn').onclick=function(){
 render();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+try{
+firebase.initializeApp({
+  apiKey:"AIzaSyCEF2m8RaA_pXsQ16Nx0UM3yyLi2_6tSVw",
+  authDomain:"examination-score-analyz-244d2.firebaseapp.com",
+  projectId:"examination-score-analyz-244d2",
+  storageBucket:"examination-score-analyz-244d2.firebasestorage.app",
+  messagingSenderId:"824587497580",
+  appId:"1:824587497580:web:e6dcd7d5fc938558266849"
+});
+var ref=firebase.firestore().collection('exam').doc('main');
+var localSave=save;
+save=function(){
+  localSave();
+  ref.set(JSON.parse(JSON.stringify(S))).catch(function(e){console.log(e);});
+};
+ref.onSnapshot(function(snap){
+  if(snap.metadata.hasPendingWrites)return;
+  if(!snap.exists){
+    if(S.rows.length)ref.set(JSON.parse(JSON.stringify(S)));
+    return;
+  }
+  var d=snap.data();
+  if(!d.rows)d.rows=[];
+  if(JSON.stringify(d)===JSON.stringify(S))return;
+  S=d;localSave();render();
+});
+}catch(e){console.log(e);}
+})();
+</script>
 </body>
 </html>
